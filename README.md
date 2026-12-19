@@ -14,9 +14,6 @@ Carfolio is an independent design
 | Front end | Django templates + plain CSS |
 | Domain logic | Plain Python services (adapters, normalizer, planner, builder) |
 | Tests | pytest + pytest-django |
-
-**Not used (on purpose):** React, DRF, Celery/Redis, real payment or provider APIs.
-
 Full breakdown and interview phrasing: [docs/tech-stack.md](docs/tech-stack.md).
 
 
@@ -99,4 +96,4 @@ tests/          # pytest
 
 ## License
 
-Interview portfolio project — use freely for demonstration.
+portfolio project — use freely for demonstration.
