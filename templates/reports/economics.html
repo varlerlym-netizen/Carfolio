@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Data economics — Carfolio{% endblock %}
+
+{% block content %}
+<h1>Data economics</h1>
+<p class="muted">Completed orders and provider transactions for {{ today }}.</p>
+
+<div class="stats" style="margin-bottom:1rem">
+  <div class="stat">
+    <div class="label">Reports today</div>
+    <div class="value">{{ aggregates.count|default:0 }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Revenue</div>
+    <div class="value">${{ aggregates.revenue|default:"0.00" }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Provider costs</div>
+    <div class="value">${{ aggregates.costs|default:"0.00" }}</div>
+  </div>
+  <div class="stat">
+    <div class="label">Contribution</div>
+    <div class="value">${{ aggregates.margin|default:"0.00" }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>By provider today</h2>
+  <table>
+    <thead>
+      <tr><th>Provider</th><th>Requests</th><th>Cost</th></tr>
+    </thead>
+    <tbody>
+      {% for row in by_provider %}
+        <tr>
+          <td>{{ row.provider__name }}</td>
+          <td>{{ row.requests }}</td>
+          <td>${{ row.cost|default:"0.00" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="muted">No transactions yet today.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Recent transactions</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Provider</th>
+        <th>Status</th>
+        <th>VIN</th>
+        <th>Cost</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.created_at|date:"H:i:s" }}</td>
+          <td>{{ tx.provider.code }}</td>
+          <td>{{ tx.get_status_display }}</td>
+          <td>{{ tx.vehicle.vin|default:"—" }}</td>
+          <td>${{ tx.provider_cost }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">None yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

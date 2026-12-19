@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Choose plan — Carfolio{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'vehicle_search' %}?vin={{ vehicle.vin }}">&larr; Back to preview</a></p>
+
+<h1>Report plans for {{ vehicle.vin }}</h1>
+<p class="muted">
+  {{ vehicle.year }} {{ vehicle.make }} {{ vehicle.model }}
+  — mock checkout runs the report planner immediately.
+</p>
+
+<div class="grid-2">
+  {% for plan in plans %}
+    <div class="card plan-card">
+      <div>
+        <h2>{{ plan.name }}</h2>
+        <div class="price">${{ plan.price }}</div>
+        <p class="muted">{{ plan.description }}</p>
+      </div>
+      <ul>
+        {% for pf in plan.plan_features.all %}
+          <li>{{ pf.feature.name }}</li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{% url 'mock_checkout' vehicle.vin %}">
+        {% csrf_token %}
+        <input type="hidden" name="plan" value="{{ plan.code }}">
+        <button class="btn" type="submit">Pay ${{ plan.price }} (mock)</button>
+      </form>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

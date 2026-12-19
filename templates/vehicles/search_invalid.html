@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Invalid VIN — Carfolio{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Invalid VIN</h1>
+  <p class="muted">“{{ vin }}” does not look like a valid VIN (11–17 alphanumeric characters, excluding I/O/Q).</p>
+  <a class="btn" href="{% url 'home' %}">Try again</a>
+</div>
+{% endblock %}

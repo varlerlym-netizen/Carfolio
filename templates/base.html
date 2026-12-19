@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Carfolio{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="{% url 'home' %}">Car<span>folio</span></a>
+      <nav class="nav-links">
+        {% if user.is_authenticated %}
+          <span>{{ user.username }}</span>
+          <a href="{% url 'my_reports' %}">My reports</a>
+          {% if user.is_staff %}
+            <a href="{% url 'economics' %}">Economics</a>
+            <a href="/admin/">Admin</a>
+          {% endif %}
+          <form action="{% url 'logout' %}" method="post" style="display:inline">
+            {% csrf_token %}
+            <button class="btn btn-ghost" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a class="btn" href="{% url 'register' %}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Carfolio interview MVP — mock providers, tiered reports, source attribution.
+    </div>
+  </footer>
+</body>
+</html>

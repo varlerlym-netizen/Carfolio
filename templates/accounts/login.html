@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Log in — Carfolio{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:420px">
+  <h1>Log in</h1>
+  <p class="muted">Demo: <code>demo</code> / <code>demo1234</code></p>
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="muted" style="margin-top:1rem">No account? <a href="{% url 'register' %}">Sign up</a></p>
+</div>
+{% endblock %}

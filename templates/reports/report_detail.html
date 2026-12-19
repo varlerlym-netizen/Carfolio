@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Report #{{ report.order.id }} — Carfolio{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'my_reports' %}">&larr; My reports</a></p>
+
+<div class="card">
+  <h1>{{ report.vehicle.vin }}</h1>
+  <p class="muted">
+    {{ report.plan.name }} report · Order #{{ report.order.id }} ·
+    Customer ${{ report.order.customer_price }} ·
+    Provider cost ${{ report.order.total_provider_cost }} ·
+    Contribution ${{ report.order.contribution }}
+  </p>
+  <p>
+    {{ report.vehicle.year }} {{ report.vehicle.make }} {{ report.vehicle.model }}
+    {% if report.vehicle.plate %} · {{ report.vehicle.plate }}{% endif %}
+  </p>
+</div>
+
+{% if report.conflicts %}
+  {% for conflict in report.conflicts %}
+    <div class="conflict">
+      <strong>{{ conflict.message }}</strong>
+      <ul>
+        {% for reading in conflict.readings %}
+          <li>{{ reading.mileage_km }} km — {{ reading.providers|join:", " }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% for section in report.sections %}
+  {% if section.kind == "comparison" %}
+    {% if not report.conflicts %}
+      <div class="card">
+        <h2>{{ section.name }}</h2>
+        <p class="muted">No conflicts detected across current sources.</p>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="card">
+      <h2>{{ section.name }}</h2>
+      {% if section.primary %}
+        <div class="section-meta">
+          Source: {{ section.primary.provider }} ·
+          Verified: {{ section.primary.observed_at|date:"Y-m-d H:i" }} ·
+          Confidence: {{ section.primary.confidence }}
+        </div>
+        <dl style="margin:0">
+          {% for key, value in section.primary.data.items %}
+            <div style="display:flex;gap:0.75rem;padding:0.25rem 0;border-bottom:1px solid var(--border)">
+              <dt class="muted" style="min-width:9rem">{{ key }}</dt>
+              <dd style="margin:0">{{ value }}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+        {% if section.sources|length > 1 %}
+          <details style="margin-top:0.75rem">
+            <summary class="muted">All sources ({{ section.sources|length }})</summary>
+            {% for src in section.sources %}
+              <p class="section-meta">{{ src.provider }} · {{ src.observed_at|date:"Y-m-d H:i" }}</p>
+              <dl>
+                {% for key, value in src.data.items %}
+                  <div style="display:flex;gap:0.75rem;padding:0.2rem 0">
+                    <dt class="muted" style="min-width:9rem">{{ key }}</dt>
+                    <dd style="margin:0">{{ value }}</dd>
+                  </div>
+                {% endfor %}
+              </dl>
+            {% endfor %}
+          </details>
+        {% endif %}
+      {% else %}
+        <p class="muted">No data available for this feature.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+
+<div class="card">
+  <h2>Acquisition ledger</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Provider</th>
+        <th>Status</th>
+        <th>Cost</th>
+        <th>Latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.provider.name }}</td>
+          <td>{{ tx.get_status_display }}</td>
+          <td>${{ tx.provider_cost }}</td>
+          <td>{{ tx.response_time_ms }} ms</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">No transactions</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

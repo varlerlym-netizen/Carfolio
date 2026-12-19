@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up — Carfolio{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:420px">
+  <h1>Create account</h1>
+  <form method="post" class="auth-form">
+    {% csrf_token %}
+    {% if request.GET.next %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+    {% endif %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Sign up</button>
+  </form>
+  <p class="muted" style="margin-top:1rem">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</div>
+{% endblock %}

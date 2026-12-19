@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Preview {{ preview.vin }} — Carfolio{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'home' %}">&larr; New search</a></p>
+
+<div class="card">
+  <h1>{{ preview.vin }}</h1>
+  {% if preview.known %}
+    <p class="muted">
+      {{ preview.year }} {{ preview.make }} {{ preview.model }}
+      {% if preview.plate %} · Plate {{ preview.plate }}{% endif %}
+    </p>
+    <div class="locked-note">
+      Guest preview shows identity only. Full history requires a report plan.
+    </div>
+  {% else %}
+    <p class="muted">VIN format accepted. No seeded demo metadata for this VIN — ordering a report will still run mock providers.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% if user.is_authenticated %}
+    <h2>Continue</h2>
+    <p class="muted">Choose Basic or Premium to generate a report with source attribution.</p>
+    <a class="btn" href="{% url 'order_plans' preview.vin %}">Choose a report plan</a>
+  {% else %}
+    <h2>Unlock the full report</h2>
+    <p class="muted">Sign up or log in to purchase a Basic or Premium report (mock payment).</p>
+    <a class="btn" href="{% url 'register' %}?next={% url 'order_plans' preview.vin %}">Sign up</a>
+    <a class="btn btn-ghost" href="{% url 'login' %}?next={% url 'order_plans' preview.vin %}">Log in</a>
+  {% endif %}
+</div>
+{% endblock %}

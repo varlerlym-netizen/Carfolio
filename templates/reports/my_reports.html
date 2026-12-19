@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}My reports — Carfolio{% endblock %}
+
+{% block content %}
+<h1>My reports</h1>
+
+{% if orders %}
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>VIN</th>
+          <th>Plan</th>
+          <th>Price</th>
+          <th>Cost</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>#{{ order.id }}</td>
+            <td><code>{{ order.vehicle.vin }}</code></td>
+            <td>{{ order.plan.name }}</td>
+            <td>${{ order.customer_price }}</td>
+            <td>${{ order.total_provider_cost }}</td>
+            <td>{{ order.get_status_display }}</td>
+            <td><a href="{% url 'report_detail' order.id %}">Open</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card">
+    <p class="muted">No reports yet. <a href="{% url 'home' %}">Search a VIN</a> to get started.</p>
+  </div>
+{% endif %}
+{% endblock %}

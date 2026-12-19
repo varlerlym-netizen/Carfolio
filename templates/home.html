@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Carfolio — Vehicle history{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Carfolio</h1>
+  <p>
+    Multi-source vehicle history for the African market. Search a VIN, choose a report
+    tier, and see data with clear provider attribution — without calling every source
+    on every request.
+  </p>
+
+  <form class="card" action="{% url 'vehicle_search' %}" method="get">
+    <label for="vin"><strong>VIN search</strong></label>
+    <div class="search-row" style="margin-top:0.6rem">
+      <input class="form-input" id="vin" name="vin" type="text"
+             placeholder="e.g. JTDBR32E520019999" required maxlength="17">
+      <button class="btn" type="submit">Search</button>
+    </div>
+    <p class="muted" style="margin:0.9rem 0 0.4rem">Try a sample VIN:</p>
+    <div class="sample-vins">
+      {% for v in sample_vins %}
+        <a class="chip" href="{% url 'vehicle_search' %}?vin={{ v }}">{{ v }}</a>
+      {% endfor %}
+    </div>
+    <p class="muted" style="margin-top:0.8rem;font-size:0.9rem">
+      Conflict demo (mileage NTSA vs QISJ): <code>{{ conflict_vin }}</code> — order Premium after signup.
+    </p>
+  </form>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h3>How it works</h3>
+    <p class="muted">
+      Providers supply raw data. Carfolio owns the normalized vehicle record, report
+      entitlements, and commercial ledger (cost vs price).
+    </p>
+  </div>
+  <div class="card">
+    <h3>Report tiers</h3>
+    <p class="muted">
+      <strong>Basic</strong> covers identity, registration, mileage, and theft.
+      <strong>Premium</strong> adds auction, ownership, inspection, and source comparison.
+    </p>
+  </div>
+</section>
+{% endblock %}
